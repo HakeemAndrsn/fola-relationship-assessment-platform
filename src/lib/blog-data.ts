@@ -20,6 +20,101 @@ export interface BlogPost {
 }
 
 export const blogPosts: BlogPost[] = [
+  {
+    slug: "modelled-estimates-depression-south-africa-2002-2024",
+    title: "Modelled Estimates, 2002-2024: Depression in South Africa Has Held Steady. Access to Care Is the Crisis.",
+    subtitle: "What a 22-year model of depression and antidepressant use shows, and who actually gets treated.",
+    date: "November 29, 2026",
+    readTime: "9 min read",
+    category: "Mental Health",
+    excerpt: "A UCT-led modelling study spanning 2002 to 2024 finds depression prevalence in South Africa broadly stable, while antidepressant use remains rare outside the private sector. The crisis is access.",
+    image: "/images/blog/depression-access-south-africa.webp",
+    imageAlt: "A woman sits with a cup in a warm, plant-filled room with two chairs, a city and mountain visible through the window.",
+    imageCaption: "Warm light, two chairs, and the conversation that could begin. AI-generated illustration.",
+    ogImage: "/images/blog/depression-access-south-africa-og.jpg",
+    content: `## Two doors, same Monday
+
+Picture two women on the same Monday morning in Gauteng. Both woke before dawn with the same flat heaviness behind the eyes. Both have been functioning for months on discipline, coffee and the fear of dropping something. One will open an app, book an appointment for Thursday, and pay for it without checking her balance twice. The other will take a taxi to a clinic where the queue started at five in the morning, where her file may or may not be found, and where the most likely outcome is a referral she cannot afford to follow.
+
+Same illness. Same country. Two entirely different doors.
+
+Those two women are imagined, a composite illustration rather than data. But this week, a study led from the University of Cape Town put careful population-level evidence behind the outline of a scene like theirs. Published in the journal BMC Medicine, it wove more than two decades of national surveys into a single picture of depression and its treatment in South Africa. And the picture it draws is not the one the headlines usually sell us.
+
+The team, epidemiologists and clinicians from UCT, Wits, UKZN and partner institutions abroad, did something patient and unfashionable. Instead of running one more survey, they wove together nine nationally representative household surveys stretching back to 2002, added smaller studies on antidepressant use, and built a mathematical model of the whole adult population so that all those fragments could be made to speak to each other at once.
+
+Their conclusion has two halves, and both matter. The first: modelled depression prevalence in South Africa is not exploding. Across the two decades the model spans, it has been broadly stable, with a visible rise during the COVID years that then settled back. The second: antidepressant treatment remains rare, and what use there is follows the medical-aid line, divided with a brutality that mirrors who holds it and who does not.
+
+## The myth to retire
+
+What the study shows is broad stability in modelled prevalence across two decades, and beneath that stability, a wide gap between new episodes of depression and new antidepressant treatment.
+
+That distinction is not word games. If the story is "depression is spiralling," the implied answer is alarm, and alarm spends its energy on worry. If the truer story is "depression is common, steady, and mostly unmedicated," the implied answer is access: people, referrals, time, money, and systems that either carry a person to care or lose her at the first queue.
+
+The researchers are direct about where the system loses her. Antidepressant use has grown, yes. But it has grown from almost nothing to very little, and most of that growth sits inside private healthcare, behind the door that only a minority of South Africans can open.
+
+Stable sounds reassuring until you do the human arithmetic. A steady prevalence across a growing population means that, through those two decades, millions of South Africans were depressed at any given moment. Stability here is not a plateau on the way to recovery. Episodes of depression come and go, and many lift on their own. What does not move is the treatment line: through those two decades, new antidepressant courses began at only a fraction of the rate at which new episodes arose.
+
+The COVID rise inside that picture is instructive too. When the whole country was frightened, grieving and isolated, the model's estimates of depression rose visibly. When the emergency passed, the estimates settled, but they settled back to the same old scarcity of antidepressant use, not to health.
+
+## The two queues
+
+Here is what inequality means at national scale. The model estimates that antidepressant use follows the medical-aid line: among adults who have it, a noticeable minority use these medicines; outside the private sector, use barely registers at all. And for every new case of depression arising in the country, only a small fraction of an equivalent new antidepressant course ever begins.
+
+I want to be precise about what this is and is not. It is a modelling study: a careful reconciliation of imperfect data, not a census. Its authors say so themselves, and I trust them more for saying it. They describe the underlying data as inconsistent and fragmentary, and they built the model because no single survey could carry the answer on its own. Its numbers are modelled estimates rather than direct measurements, and its data ends in 2024, so nothing here is a verdict on this year. What it estimates is medication use across the adult population: outside the private sector, use barely registers. The study does not measure therapy rooms, so I will not pretend a number exists there.
+
+## Women carry more of it
+
+Depression in this country weighs heavier on women than on men, and heaviest on older women, the study finds. The burden is highest among people sixty and older. That will surprise no woman reading this.
+
+Notice who is missing from the medication statistics. The gogo still raising grandchildren in a house full of other people's emergencies. The daughter in the sandwich years, holding a parent and a child at once. The professional whose family reads her salary as proof that she cannot be struggling. Caregiving is honoured in our culture, and it should be. But honour without support becomes one more beautifully dressed form of abandonment, and depression moves into the space that abandonment leaves.
+
+Many of the people who perform at full capacity while running on empty are women. They lead teams, raise children, hold relationships and extended families together, and still manage to sound grateful for the opportunity. The competence is real. So is the cost. A person can run on duty for a long time before her body sends the invoice, and by then she is often the last one to believe she deserves care, because everyone else's needs have been louder for longer.
+
+## The lifetime question
+
+One finding deserves slow reading. Drawing on longitudinal data, the model estimates that a clear majority of South Africans will experience an episode of depression at some point in life. Read that again, gently. Not a fragile minority. Most of us, across a lifetime.
+
+If that is even roughly true, and the researchers present it with appropriate caution, then depression is not a character flaw or a strange weakness that visits other people's families. It is closer to a common human season, like grief, that most households will host at least once. The question is never only "will it visit." The question is "when it visits, will there be any help in the house."
+
+## Medication is one door, not the whole house
+
+Because this study tracks antidepressants, two things are worth saying plainly. Medication is a legitimate, sometimes life-saving part of care. Nobody should stop or change a prescribed course because of an essay, including this one. That conversation belongs with the prescriber who knows your history.
+
+And access to a prescription is not the same thing as care. A pill can steady the floor. It does not, by itself, teach a person what her exhaustion has been trying to say, or repair what years of self-abandonment have done to her closest relationships. The gap this study estimates is medication. Everything else a depressed person needs, assessment, talk therapy, the simple dignity of being taken seriously by someone trained to listen, sits outside what this study measures. Each of those needs something no dataset can count: a trained person with time.
+
+## What this asks of the woman reading it
+
+If you are reading this on a phone in a parked car outside a school or an office park, you are probably on the privileged side of the two queues. That is not an accusation. It is an invitation to honesty twice over.
+
+First, about yourself. Access that exists and is never used is not access. The bar many professional women set for "bad enough to deserve help" would horrify them if anyone they loved applied the same bar. Second, about the people around you. The woman who cleans your office. The cousin who has gone quiet in the family WhatsApp group. The colleague who has started declining lunch. Statistically, some of them are carrying depression with far fewer doors than you have.
+
+## A practice for this week
+
+Here is something small and real. Once a day for the next seven days, ask yourself one question: not "am I coping," but "what did today cost me?" Write the answer in one honest sentence. No grading, no fixing, no performing for the page.
+
+Seven sentences will not heal anyone. But a pattern named on paper stops masquerading as personality. What you have been calling "just tired" has a shape, a schedule and a history, and a week of honest sentences is how those come into view. If the same costs repeat across your sentences, name that too. Repetition is information. That discovery is not the work. It is the door to the work, and it is the kind of clarity a first conversation with a practitioner can build on.
+
+## The scene worth working toward
+
+Imagine, for a moment, a South Africa where the second woman from our opening finds a different door. The clinic is staffed. Her file is found. Someone trained asks her real questions and has the time to hear the answers. Nothing about her life becomes easy that day. But her suffering has a name, a plan and a witness, and she goes home knowing the difference between being weak and being ill.
+
+That scene is imagined. What this new research estimates is one part of the distance, the medication part. The rest, the uncounted space between needing care and receiving it, is still worth closing, piece by piece, wherever one person receives honest care and then refuses to treat it as a secret.
+
+## How FOLA helps
+
+FOLA exists for the person who is done waiting to be "bad enough." The work begins with a conversation, not a commitment: a Discovery call (free, 30 min) at <a href="https://calendly.com/folasessions/discovery-call" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;overflow-wrap:anywhere">calendly.com/folasessions/discovery-call</a>, where we look honestly at what you are carrying and whether this practice is the right door for it.
+
+If you want clarity before a conversation, the Personal Growth Assessment from LoveBetter by FOLA Polyclinic (R600) takes 20-30 minutes online and returns an instant PDF report across ten dimensions of your relational and emotional wiring. It is a self-reflection tool, not a psychological test or a diagnosis, and it is not a replacement for professional medical advice or psychotherapy. Many people bring their report into a first session as a starting map.
+
+If you are in immediate danger or worried you may hurt yourself, contact local emergency services or a trusted person now.
+
+*FOLA. Greatly.*
+
+*Healing the inner world for an excellent outer world experience of yourself.*
+
+Source: Johnson LF et al., "Patterns of depression prevalence and antidepressant use in South Africa, 2002-2024: a system dynamics modelling perspective", BMC Medicine, published 28 November 2026. <a href="https://link.springer.com/article/10.1186/s12916-026-05413-7" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;overflow-wrap:anywhere">https://link.springer.com/article/10.1186/s12916-026-05413-7</a>`,
+  },
+
 {
   "slug": "mental-healthcare-hospital-queues-south-africa",
   "title": "The front door of mental healthcare is a hospital casualty ward or outpatient queue",
