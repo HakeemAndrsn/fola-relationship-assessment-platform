@@ -15,16 +15,16 @@ const nextConfig: NextConfig = {
     return [{ source: '/(.*)', headers: securityHeaders }];
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
-      {
-        protocol: 'http',
-        hostname: '**',
-      },
-    ],
+    // next/image is not used anywhere in this app, and nothing here serves
+    // remote images. The previous `hostname: '**'` (http AND https) let the
+    // /_next/image optimizer fetch and process an image from ANY host on the
+    // internet, which is the reachable half of the Next.js image-optimizer
+    // SVG RCE (GHSA-2464-fhr4-w9xw). Keep this list empty so the optimizer
+    // will not fetch remote URLs; add specific hostnames only if a remote
+    // image is ever genuinely needed.
+    remotePatterns: [],
+    // Belt and braces: never let the optimizer rasterise SVG.
+    dangerouslyAllowSVG: false,
   },
   outputFileTracingRoot: path.resolve(__dirname, '../../'),
   typescript: {
