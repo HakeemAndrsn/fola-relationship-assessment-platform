@@ -10,12 +10,49 @@ type ReporterProps = {
 
 const ALERTS_SENT_KEY = "lb_error_alerts_sent";
 const MAX_ALERTS_PER_SESSION = 3;
+const CHUNK_RELOAD_KEY = "lb_chunk_reload_done";
+
+/* Crawlers and preview/audit bots run our JS but abandon subresource
+   fetches, which surfaces as a ChunkLoadError that no real visitor ever
+   saw. Alerting on those buries genuine reports in noise. */
+const BOT_UA =
+  /bot|crawl|spider|slurp|meta-webindexer|facebookexternalhit|bingpreview|headlesschrome|lighthouse|pagespeed|gtmetrix|semrush|ahrefs|duckduckbot|baiduspider|yandex|applebot|petalbot|dataforseo|archive\.org|embedly|preview/i;
+
+/* Transient loader failures: a dropped connection, or a visitor on cached
+   HTML that points at a build we have since replaced. Not code defects. */
+const TRANSIENT_LOAD_ERROR =
+  /ChunkLoadError|Loading chunk [\w-]+ failed|Loading CSS chunk [\w-]+ failed|Importing a module script failed|(?:Failed to fetch|error loading) dynamically imported module/i;
+
+function isBot(): boolean {
+  try {
+    return BOT_UA.test(navigator.userAgent || "");
+  } catch {
+    return false;
+  }
+}
 
 function reportErrorToOwner(payload: {
   message: string;
   stack?: string;
   digest?: string;
 }) {
+  // Never alert on bot traffic.
+  if (isBot()) return;
+
+  if (TRANSIENT_LOAD_ERROR.test(payload.message)) {
+    // A real visitor on stale HTML recovers with one fresh load. Guarded by
+    // sessionStorage so a persistently broken build can never loop.
+    try {
+      if (!sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
+        sessionStorage.setItem(CHUNK_RELOAD_KEY, "1");
+        window.location.reload();
+      }
+    } catch {
+      /* privacy modes can block sessionStorage — fall through silently */
+    }
+    return;
+  }
+
   try {
     // Cap and dedupe so a render loop can't flood the owner's inbox
     const raw = sessionStorage.getItem(ALERTS_SENT_KEY);
