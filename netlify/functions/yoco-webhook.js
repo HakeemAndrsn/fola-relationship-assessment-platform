@@ -65,9 +65,12 @@ exports.handler = async (event) => {
       console.warn("No checkoutId or paymentId found in payload. Reading metadata directly from body.");
     }
 
-    // Securely verify transaction status directly with Yoco API to prevent spoofing
-    let metadata = payment.metadata || {};
-    let isSuccessful = payment.status === "successful" || payment.status === "captured" || payment.status === "approved";
+    // Securely verify transaction status directly with Yoco API to prevent
+    // spoofing. Nothing in the request body is trusted: this endpoint is
+    // public and unsigned, so status and metadata must come from Yoco itself.
+    let metadata = {};
+    let isSuccessful = false;
+    let verifiedWithYoco = false;
 
     const secretKey = process.env.YOCO_SECRET_KEY;
     const webhookKey = process.env.YOCO_WEBHOOK_KEY || secretKey;
@@ -85,6 +88,7 @@ exports.handler = async (event) => {
         const yocoData = await yocoRes.json();
         metadata = yocoData.metadata || {};
         isSuccessful = yocoData.status === "successful";
+        verifiedWithYoco = true;
         console.log("Yoco checkout verification status:", yocoData.status);
       } else {
         console.error("Failed to verify checkout with Yoco API. Status:", yocoRes.status);
@@ -102,6 +106,7 @@ exports.handler = async (event) => {
         const yocoData = await yocoRes.json();
         metadata = yocoData.metadata || {};
         isSuccessful = yocoData.status === "successful" || yocoData.status === "captured" || yocoData.status === "approved" || yocoData.status === "completed";
+        verifiedWithYoco = true;
         console.log("Yoco payment verification status:", yocoData.status);
 
         const resolvedCheckoutId = yocoData.checkout_id || yocoData.checkoutId;
@@ -125,6 +130,17 @@ exports.handler = async (event) => {
       } else {
         console.error("Failed to verify payment with Yoco API. Status:", yocoRes.status);
       }
+    }
+
+    // Without a server-side confirmation we have no evidence a payment
+    // happened, so we must not deliver a product.
+    if (!verifiedWithYoco) {
+      console.error("Refusing unverifiable webhook: no checkoutId/paymentId could be confirmed with Yoco.");
+      return {
+        statusCode: 400,
+        headers,
+        body: JSON.stringify({ error: "Could not verify transaction with Yoco" }),
+      };
     }
 
     if (!isSuccessful) {

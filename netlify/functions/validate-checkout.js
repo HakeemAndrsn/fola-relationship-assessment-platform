@@ -82,9 +82,26 @@ exports.handler = async (event) => {
       };
     }
 
-    // Return payment details and a short-lived, signed token that authorizes
-    // exactly one paid assessment identity to request its report email.
     const { productId, customerEmail, customerPhone, customerName } = checkoutData.metadata || {};
+
+    // Payment facts for any verified checkout. Store products (decks, ebooks)
+    // are delivered by download link + Brevo email and need nothing further,
+    // so they must NOT be gated on the assessment-only requirements below.
+    const verifiedPayment = {
+      verified: true,
+      productId,
+      email: customerEmail,
+      phone: customerPhone,
+      name: customerName,
+      amount: checkoutData.amount,
+    };
+
+    if (!ASSESSMENT_PRODUCTS.has(productId)) {
+      return { statusCode: 200, headers, body: JSON.stringify(verifiedPayment) };
+    }
+
+    // Assessments additionally get a short-lived, signed token that authorizes
+    // exactly one paid assessment identity to request its report email.
     const reportTokenSecret = process.env.REPORT_TOKEN_SECRET;
     if (!reportTokenSecret) {
       return {
@@ -93,7 +110,7 @@ exports.handler = async (event) => {
         body: JSON.stringify({ error: "Report delivery is not configured" }),
       };
     }
-    if (!ASSESSMENT_PRODUCTS.has(productId) || !customerEmail) {
+    if (!customerEmail) {
       return {
         statusCode: 400,
         headers,
@@ -112,15 +129,7 @@ exports.handler = async (event) => {
     return {
       statusCode: 200,
       headers,
-      body: JSON.stringify({
-        verified: true,
-        productId,
-        email: customerEmail,
-        phone: customerPhone,
-        name: customerName,
-        amount: checkoutData.amount,
-        reportToken,
-      }),
+      body: JSON.stringify({ ...verifiedPayment, reportToken }),
     };
   } catch (err) {
     return {

@@ -10,12 +10,80 @@ type ReporterProps = {
 
 const ALERTS_SENT_KEY = "lb_error_alerts_sent";
 const MAX_ALERTS_PER_SESSION = 3;
+const CHUNK_RELOAD_KEY = "lb_chunk_reload_done";
+
+/* Crawlers run our JS but abandon subresource fetches, which surfaces as a
+   ChunkLoadError no real visitor ever saw. */
+const BOT_UA =
+  /bot|crawl|spider|slurp|meta-webindexer|meta-externalagent|facebookexternalhit|bingpreview|headlesschrome|lighthouse|pagespeed|gtmetrix|semrush|ahrefs|duckduckbot|baiduspider|yandex|applebot|petalbot|dataforseo|archive\.org|embedly|preview/i;
+
+/* Script schemes that are definitively not ours: browser extensions
+   (PayPal Honey and friends), in-app browser instrumentation (Instagram's
+   iabjs:// navigation logger), local files. An error raised in one of those
+   cannot be fixed from this codebase, so alerting on it is pure noise. */
+const FOREIGN_SCHEME =
+  /\b(?:file|chrome|chrome-extension|moz-extension|safari-extension|safari-web-extension|webkit-masked-url|iabjs|resource|about)\s*:/i;
+
+/* Transient loader failures: a dropped connection, or a visitor on cached
+   HTML pointing at a build we have since replaced. Not code defects. */
+const TRANSIENT_LOAD_ERROR =
+  /ChunkLoadError|Loading chunk [\w-]+ failed|Loading CSS chunk [\w-]+ failed|Importing a module script failed|(?:Failed to fetch|error loading) dynamically imported module/i;
+
+function isBot(): boolean {
+  try {
+    return BOT_UA.test(navigator.userAgent || "");
+  } catch {
+    return false;
+  }
+}
+
+/* True when we can see the error came from somewhere other than our own
+   scripts. Window-level listeners catch everything running in the page,
+   including code we did not ship; this is what separates the two. */
+function isForeignError(provenance: string): boolean {
+  if (!provenance.trim()) return true; // bare "Script error." — nothing actionable
+  if (FOREIGN_SCHEME.test(provenance)) return true;
+  const urls = provenance.match(/https?:\/\/[^\s/)'"]+/gi);
+  if (!urls) return true; // no attributable http(s) frame
+  try {
+    const self = window.location.origin.toLowerCase();
+    return !urls.some((u) => u.toLowerCase().startsWith(self));
+  } catch {
+    return false;
+  }
+}
 
 function reportErrorToOwner(payload: {
   message: string;
   stack?: string;
   digest?: string;
+  /* Window listeners see third-party code too, so those errors must prove
+     they came from us. The global-error boundary only fires for React
+     render failures inside our own tree, so it is trusted outright. */
+  provenance?: string;
+  trusted?: boolean;
 }) {
+  if (isBot()) return;
+
+  if (!payload.trusted && isForeignError(payload.provenance ?? payload.stack ?? "")) {
+    return;
+  }
+
+  if (TRANSIENT_LOAD_ERROR.test(payload.message)) {
+    /* A visitor on stale HTML recovers with one fresh load. If the error is
+       still here after that reload the build really is broken, so we stop
+       swallowing it and alert. */
+    try {
+      if (!sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
+        sessionStorage.setItem(CHUNK_RELOAD_KEY, "1");
+        window.location.reload();
+        return;
+      }
+    } catch {
+      return; /* privacy modes can block sessionStorage — stay quiet */
+    }
+  }
+
   try {
     // Cap and dedupe so a render loop can't flood the owner's inbox
     const raw = sessionStorage.getItem(ALERTS_SENT_KEY);
@@ -27,7 +95,9 @@ function reportErrorToOwner(payload: {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        ...payload,
+        message: payload.message,
+        stack: payload.stack,
+        digest: payload.digest,
         url: window.location.href,
         userAgent: navigator.userAgent,
       }),
@@ -49,7 +119,11 @@ export default function ErrorReporter({ error, reset }: ReporterProps) {
     const inIframe = window.parent !== window;
 
     const onError = (e: ErrorEvent) => {
-      reportErrorToOwner({ message: e.message, stack: e.error?.stack });
+      reportErrorToOwner({
+        message: e.message,
+        stack: e.error?.stack,
+        provenance: `${e.filename ?? ""}\n${e.error?.stack ?? ""}`,
+      });
       if (inIframe) {
         window.parent.postMessage(
           {
@@ -71,7 +145,7 @@ export default function ErrorReporter({ error, reset }: ReporterProps) {
 
     const onReject = (e: PromiseRejectionEvent) => {
       const message = e.reason?.message ?? String(e.reason);
-      reportErrorToOwner({ message, stack: e.reason?.stack });
+      reportErrorToOwner({ message, stack: e.reason?.stack, provenance: e.reason?.stack ?? "" });
       if (inIframe) {
         window.parent.postMessage(
           {
@@ -126,7 +200,7 @@ export default function ErrorReporter({ error, reset }: ReporterProps) {
   /* ─ report + notify the dev preview parent when the global-error boundary fires ─ */
   useEffect(() => {
     if (!error) return;
-    reportErrorToOwner({ message: error.message, stack: error.stack, digest: error.digest });
+    reportErrorToOwner({ message: error.message, stack: error.stack, digest: error.digest, trusted: true });
 
     const inIframe = window.parent !== window;
     if (inIframe) {
